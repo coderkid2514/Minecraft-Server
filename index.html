@@ -3,493 +3,879 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d18">
-<meta name="description" content="OJZ's SMP — modded Minecraft survival on 26.3 Fabric.">
-<title>OJZ's SMP — Your world. Your chaos.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101114">
+<meta name="description" content="OJZ's SMP — a Minecraft 26.3 Fabric survival server featuring custom weapons, massive explosions, and unforgettable chaos.">
+<title>OJZ's SMP — Enter the Chaos</title>
+
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+
 :root {
-  color-scheme: dark;
-  --bg: #080d18;
-  --line: rgba(160,190,225,.16);
-  --text: #f2f6ff;
-  --muted: #9eacc2;
-  --cyan: #55d9f4;
-  --blue: #8da8ff;
-  --green: #69e6a6;
+    --bg: #101114;
+    --panel: #181a1f;
+    --panel2: #202228;
+    --text: #f2f1ed;
+    --muted: #92949d;
+    --orange: #ff7135;
+    --orange2: #ff9a50;
+    --line: rgba(255,255,255,.09);
+    --max: 1180px;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
 body {
-  margin: 0;
-  background:
-    radial-gradient(ellipse at 15% 0%,rgba(42,106,180,.23),transparent 42rem),
-    radial-gradient(ellipse at 90% 28%,rgba(31,179,194,.12),transparent 34rem),
-    var(--bg);
-  color: var(--text);
-  font: 16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
 }
-a { color: inherit; text-decoration: none; }
-.wrap { width: min(1120px,calc(100% - 40px)); margin: auto; }
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+}
+
+.container {
+    width: min(var(--max), calc(100% - 44px));
+    margin: auto;
+}
+
+/* NAVIGATION */
 
 header {
-  height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+    height: 78px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    background: rgba(16,17,20,.88);
+    backdrop-filter: blur(16px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
+
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 900;
-  letter-spacing: -.04em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    letter-spacing: -.5px;
 }
-.mark {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  color: #06111d;
-  font-size: 20px;
-  background: linear-gradient(135deg,var(--cyan),var(--blue));
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--orange);
+    color: #17120f;
+    display: grid;
+    place-items: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    transform: skew(-5deg);
 }
-nav {
-  display: flex;
-  gap: 26px;
-  align-items: center;
-  color: var(--muted);
-  font-size: 14px;
+
+.brand-name {
+    font-size: 15px;
 }
-nav a:hover { color: var(--text); }
-.nav-join {
-  padding: 8px 15px;
-  border: 1px solid #55d9f466;
-  border-radius: 99px;
-  color: var(--text);
+
+.brand-name span {
+    color: var(--orange);
 }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.nav-links a:hover {
+    color: white;
+}
+
+.nav-cta {
+    background: var(--orange);
+    color: #17120f;
+    padding: 12px 19px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    transition: .2s;
+}
+
+.nav-cta:hover {
+    background: var(--orange2);
+    transform: translateY(-2px);
+}
+
+/* HERO */
 
 .hero {
-  text-align: center;
-  padding: 105px 0 85px;
+    min-height: 660px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
 }
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 680px;
+    height: 680px;
+    right: -100px;
+    top: -50px;
+    background: radial-gradient(circle, rgba(255,103,42,.16), transparent 68%);
+    pointer-events: none;
+}
+
+.hero::after {
+    content: "OJZ";
+    position: absolute;
+    right: -20px;
+    bottom: -125px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(250px, 40vw, 560px);
+    line-height: 1;
+    color: rgba(255,255,255,.022);
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    padding: 100px 0 110px;
+    animation: enter .8s ease both;
+}
+
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: #112339;
-  color: #c3e7f6;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 12px var(--green);
-}
-h1 {
-  max-width: 900px;
-  margin: 25px auto 18px;
-  font-size: clamp(48px,8vw,88px);
-  line-height: .99;
-  letter-spacing: -.075em;
-  font-weight: 950;
-}
-.gradient {
-  color: transparent;
-  background: linear-gradient(100deg,#f4f8ff 10%,#8ceaff 52%,var(--blue) 95%);
-  background-clip: text;
-  -webkit-background-clip: text;
-}
-.hero p {
-  max-width: 660px;
-  margin: auto;
-  color: var(--muted);
-  font-size: clamp(16px,2vw,19px);
-}
-.actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 32px;
-}
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 21px;
-  border-radius: 13px;
-  font-weight: 850;
-  font-size: 14px;
-  transition: .18s;
-}
-.btn:hover { transform: translateY(-2px); }
-.primary {
-  color: #06111d;
-  background: linear-gradient(110deg,var(--cyan),#8db3ff);
-  box-shadow: 0 10px 34px #55d9f426;
-}
-.secondary {
-  border: 1px solid var(--line);
-  background: #111b2dcc;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--orange);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    margin-bottom: 24px;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 1px;
-  max-width: 850px;
-  margin: auto;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--line);
-}
-.stat {
-  text-align: center;
-  padding: 19px;
-  background: #0c1524;
-}
-.stat strong {
-  display: block;
-  font-size: 15px;
-}
-.stat span {
-  color: var(--muted);
-  font-size: 12px;
+.eyebrow::before {
+    content: "";
+    width: 27px;
+    height: 2px;
+    background: var(--orange);
 }
 
-section.content { padding: 68px 0; }
-.head {
-  max-width: 650px;
-  margin-bottom: 28px;
+.hero h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(75px, 12vw, 145px);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: .79;
+    letter-spacing: -4px;
 }
-.kicker {
-  color: var(--cyan);
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: .16em;
-  text-transform: uppercase;
+
+.hero h1 span {
+    display: block;
+    color: var(--orange);
 }
-h2 {
-  margin: 9px 0 10px;
-  font-size: clamp(30px,4vw,43px);
-  line-height: 1.12;
-  letter-spacing: -.05em;
+
+.hero-description {
+    margin-top: 34px;
+    max-width: 530px;
+    color: #a9aab0;
+    line-height: 1.8;
+    font-size: 15px;
 }
-.head p,.feature p,.join p {
-  color: var(--muted);
-  margin: 0;
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 35px;
 }
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 23px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    transition: .2s;
+    border: 1px solid transparent;
+}
+
+.button-primary {
+    background: var(--orange);
+    color: #17120f;
+}
+
+.button-primary:hover {
+    background: var(--orange2);
+    transform: translateY(-3px);
+}
+
+.button-secondary {
+    border-color: rgba(255,255,255,.17);
+    color: white;
+}
+
+.button-secondary:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+}
+
+.hero-meta {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    margin-top: 55px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+}
+
+.hero-meta span {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.meta-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--orange);
+    display: inline-block;
+    transform: rotate(45deg);
+}
+
+/* SECTION HEADINGS */
+
+section {
+    padding: 105px 0;
+}
+
+.section-label {
+    color: var(--orange);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+.section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    text-transform: uppercase;
+    font-size: clamp(42px, 6vw, 67px);
+    font-weight: 800;
+    line-height: .95;
+    letter-spacing: -1px;
+}
+
+.section-description {
+    color: var(--muted);
+    max-width: 540px;
+    line-height: 1.8;
+    font-size: 14px;
+    margin-top: 17px;
+}
+
+/* FEATURES */
 
 .features {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 16px;
-}
-.feature {
-  min-height: 215px;
-  padding: 25px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: linear-gradient(145deg,#152339e0,#0c1422e0);
-}
-.icon {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 22px;
-  border-radius: 14px;
-  color: var(--cyan);
-  background: #55d9f41a;
-  font-size: 22px;
-}
-.feature h3 {
-  margin: 0 0 8px;
-  font-size: 18px;
+    background: #131418;
+    border-bottom: 1px solid var(--line);
 }
 
-.join {
-  display: grid;
-  grid-template-columns: 1.2fr .8fr;
-  gap: 30px;
-  align-items: center;
-  padding: clamp(25px,5vw,45px);
-  border: 1px solid #55d9f438;
-  border-radius: 26px;
-  background:
-    radial-gradient(circle at 100% 0%,#4793e02b,transparent 50%),
-    #111b2dcc;
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 52px;
 }
-.connection {
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  background: #040a137a;
+
+.feature-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 31px;
+    min-height: 270px;
+    position: relative;
+    overflow: hidden;
+    transition: .25s;
 }
-.connection small {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .13em;
-  text-transform: uppercase;
+
+.feature-card:hover {
+    border-color: rgba(255,113,53,.55);
+    transform: translateY(-5px);
+    background: #1c1e23;
 }
-.address {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-weight: 800;
+
+.feature-number {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    color: var(--orange);
+    letter-spacing: 2px;
+    font-weight: 800;
 }
-.address code {
-  color: #dff8ff;
-  font-size: 14px;
-  overflow-wrap: anywhere;
+
+.feature-symbol {
+    width: 53px;
+    height: 53px;
+    margin: 28px 0 24px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,113,53,.3);
+    background: rgba(255,113,53,.08);
+    color: var(--orange);
+    font-size: 25px;
 }
-.copy {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 8px 10px;
-  color: var(--text);
-  background: #17263b;
-  cursor: pointer;
+
+.feature-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 27px;
+    text-transform: uppercase;
+    margin-bottom: 11px;
 }
-.copy:disabled {
-  opacity: .5;
-  cursor: not-allowed;
+
+.feature-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
 }
-.coming {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 12px;
+
+/* ABOUT */
+
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 85px;
+    align-items: center;
 }
+
+.about-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 35px;
+    position: relative;
+}
+
+.about-panel::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 3px;
+    width: 65px;
+    background: var(--orange);
+}
+
+.about-panel h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 31px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+.about-panel p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.about-list {
+    display: grid;
+    gap: 17px;
+    margin-top: 30px;
+}
+
+.about-list div {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.check {
+    color: var(--orange);
+    font-weight: 900;
+}
+
+/* JOIN */
+
+.join-section {
+    background:
+        radial-gradient(ellipse at 50% 100%, rgba(255,113,53,.13), transparent 60%),
+        #15161a;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.join-card {
+    max-width: 850px;
+    margin: auto;
+    text-align: center;
+    padding: 65px 35px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(24,26,31,.9);
+    position: relative;
+}
+
+.join-card::before,
+.join-card::after {
+    content: "";
+    position: absolute;
+    width: 30px;
+    height: 3px;
+    background: var(--orange);
+}
+
+.join-card::before {
+    top: -1px;
+    left: 0;
+}
+
+.join-card::after {
+    bottom: -1px;
+    right: 0;
+}
+
+.join-card h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    text-transform: uppercase;
+    font-size: clamp(45px, 7vw, 76px);
+    line-height: .9;
+    margin: 20px 0;
+}
+
+.join-card h2 span {
+    color: var(--orange);
+}
+
+.join-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.server-address {
+    margin: 32px auto 0;
+    max-width: 450px;
+    border: 1px solid var(--line);
+    background: #101114;
+    padding: 20px;
+}
+
+.server-address small {
+    display: block;
+    color: var(--orange);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.server-address strong {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 25px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.server-address p {
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* FOOTER */
 
 footer {
-  margin-top: 65px;
-  padding: 27px 0;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12px;
-}
-.foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translate(-50%,20px);
-  opacity: 0;
-  padding: 10px 15px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #14243a;
-  transition: .2s;
-  pointer-events: none;
-}
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%,0);
+    padding: 35px 0;
+    background: #0c0d10;
 }
 
-@media(max-width:760px) {
-  .hero { padding: 78px 0 62px; }
-  nav { gap: 14px; }
-  nav a:not(.nav-join) { display: none; }
-  .features { grid-template-columns: 1fr; }
-  .feature { min-height: 0; }
-  .join { grid-template-columns: 1fr; }
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
 }
-@media(max-width:440px) {
-  .wrap { width: calc(100% - 28px); }
-  .stats { grid-template-columns: 1fr; }
-  .stat { padding: 12px; }
-  .stat span { margin-left: 5px; }
-  .hero { padding-top: 65px; }
+
+.footer-brand {
+    font-weight: 800;
+    font-size: 13px;
 }
-@media(prefers-reduced-motion:reduce) {
-  * {
-    scroll-behavior: auto !important;
-    transition: none !important;
-  }
+
+.footer-brand span {
+    color: var(--orange);
+}
+
+.footer-copy {
+    color: #666871;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* ANIMATION */
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 800px) {
+    .nav-links {
+        gap: 17px;
+    }
+
+    .nav-links a:not(.nav-cta) {
+        display: none;
+    }
+
+    .hero {
+        min-height: 580px;
+    }
+
+    .hero h1 {
+        letter-spacing: -2px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-card {
+        min-height: 220px;
+    }
+
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    section {
+        padding: 75px 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        width: calc(100% - 32px);
+    }
+
+    header {
+        height: 68px;
+    }
+
+    .hero-content {
+        padding: 80px 0;
+    }
+
+    .hero h1 {
+        font-size: 77px;
+    }
+
+    .hero-description {
+        font-size: 13px;
+    }
+
+    .hero-meta {
+        gap: 16px;
+        margin-top: 38px;
+    }
+
+    .button {
+        width: 100%;
+    }
+
+    .about-panel {
+        padding: 26px;
+    }
+
+    .join-card {
+        padding: 50px 20px;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }
 </style>
 </head>
+
 <body>
-<div class="wrap">
 
 <header>
-  <a class="brand" href="#">
-    <span class="mark">O</span>
-    <span>OJZ'S SMP</span>
-  </a>
-  <nav aria-label="Main navigation">
-    <a href="#features">Features</a>
-    <a href="#about">About</a>
-    <a class="nav-join" href="#join">Join the server</a>
-  </nav>
+    <div class="container nav">
+        <a href="#" class="brand">
+            <div class="brand-icon">O</div>
+            <div class="brand-name">OJZ'S <span>SMP</span></div>
+        </a>
+
+        <nav class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+            <a href="#join" class="nav-cta">Join the server ↗</a>
+        </nav>
+    </div>
 </header>
 
 <main>
-  <section class="hero">
-    <div class="eyebrow">
-      <span class="dot"></span>
-      Minecraft 26.3 · Fabric
-    </div>
-    <h1>
-      <span class="gradient">Your world.</span><br>
-      Your chaos.
-    </h1>
-    <p>
-      Welcome to OJZ's SMP — a modded survival world built for
-      exploring, building, teaming up, and occasionally making
-      a very big mess.
-    </p>
-    <div class="actions">
-      <a class="btn primary" href="#join">How to join →</a>
-      <a class="btn secondary" href="#features">Explore the features</a>
-    </div>
-  </section>
 
-  <div class="stats">
-    <div class="stat">
-      <strong>Minecraft 26.3</strong>
-      <span>Game version</span>
-    </div>
-    <div class="stat">
-      <strong>Fabric</strong>
-      <span>Mod loader</span>
-    </div>
-    <div class="stat">
-      <strong>Survival</strong>
-      <span>Server style</span>
-    </div>
-  </div>
+    <!-- HERO -->
 
-  <section class="content" id="features">
-    <div class="head">
-      <div class="kicker">What awaits</div>
-      <h2>More than ordinary survival.</h2>
-      <p>
-        A modded experience with extra ways to play, create,
-        and cause spectacular destruction.
-      </p>
-    </div>
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
 
-    <div class="features">
-      <article class="feature">
-        <div class="icon" aria-hidden="true">⚔</div>
-        <h3>Custom weapons</h3>
-        <p>
-          Gear up with an expanded arsenal and take on the world
-          with more than the usual sword-and-bow setup.
-        </p>
-      </article>
+                <div class="eyebrow">Minecraft survival · 26.3 Fabric</div>
 
-      <article class="feature">
-        <div class="icon" aria-hidden="true">☄</div>
-        <h3>Big explosions</h3>
-        <p>
-          Experiment with powerful explosive technology.
-          Build carefully — or find out what happens when you don't.
-        </p>
-      </article>
+                <h1>
+                    YOUR WORLD.
+                    <span>YOUR CHAOS.</span>
+                </h1>
 
-      <article class="feature">
-        <div class="icon" aria-hidden="true">🌍</div>
-        <h3>Make it yours</h3>
-        <p>
-          Explore, build, gather resources, work together,
-          and leave your mark on a shared survival world.
-        </p>
-      </article>
-    </div>
-  </section>
+                <p class="hero-description">
+                    Forget ordinary survival. OJZ's SMP brings together
+                    custom weapons, devastating explosives, and a world
+                    where things can get seriously out of hand.
+                </p>
 
-  <section class="content" id="about">
-    <div class="join">
-      <div>
-        <div class="kicker">The server</div>
-        <h2>Bring your friends. Build something big.</h2>
-        <p>
-          OJZ's SMP runs Minecraft 26.3 on Fabric.
-          Make sure your game version and required mods match
-          the server before connecting. Server address details
-          will be posted here when public access is ready.
-        </p>
-      </div>
+                <div class="hero-actions">
+                    <a href="#join" class="button button-primary">
+                        ENTER THE SERVER <span>↗</span>
+                    </a>
 
-      <div class="connection" id="join">
-        <small>Server address</small>
-        <div class="address">
-          <code id="server-address">Coming soon</code>
-          <button class="copy" id="copy-address" type="button" disabled>
-            Copy
-          </button>
+                    <a href="#features" class="button button-secondary">
+                        EXPLORE FEATURES ↓
+                    </a>
+                </div>
+
+                <div class="hero-meta">
+                    <span><i class="meta-dot"></i> Minecraft 26.3</span>
+                    <span><i class="meta-dot"></i> Fabric</span>
+                    <span><i class="meta-dot"></i> Modded Survival</span>
+                </div>
+
+            </div>
         </div>
-        <p class="coming">
-          The public connection address hasn't been published yet.
-        </p>
-      </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- FEATURES -->
+
+    <section class="features" id="features">
+        <div class="container">
+
+            <div class="section-label">WHAT'S WAITING FOR YOU</div>
+            <h2 class="section-title">NOT YOUR AVERAGE SMP.</h2>
+
+            <p class="section-description">
+                A different kind of Minecraft experience. Build, explore,
+                experiment, and discover just how far things can go.
+            </p>
+
+            <div class="feature-grid">
+
+                <article class="feature-card">
+                    <div class="feature-number">01 / COMBAT</div>
+                    <div class="feature-symbol">✦</div>
+                    <h3>WEAPONS & COMBAT</h3>
+                    <p>
+                        Take survival beyond swords and bows.
+                        Custom firearms, powerful equipment, and
+                        a whole different approach to combat.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-number">02 / DESTRUCTION</div>
+                    <div class="feature-symbol">⚡</div>
+                    <h3>ABSOLUTE DESTRUCTION</h3>
+                    <p>
+                        Massive explosions, experimental weapons,
+                        and destructive technology. The world
+                        might never look the same.
+                    </p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-number">03 / SURVIVAL</div>
+                    <div class="feature-symbol">◇</div>
+                    <h3>MAKE YOUR MARK</h3>
+                    <p>
+                        Explore, build, create, and survive alongside
+                        other players. Your world is yours to shape.
+                    </p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+
+    <section id="about">
+        <div class="container about-grid">
+
+            <div>
+                <div class="section-label">THE SERVER</div>
+                <h2 class="section-title">
+                    BUILT DIFFERENT.<br>
+                    PLAYED DIFFERENT.
+                </h2>
+
+                <p class="section-description">
+                    OJZ's SMP is a modded Minecraft 26.3 Fabric server.
+                    It's built around a mix of survival, technology,
+                    weapons, and some seriously over-the-top chaos.
+                </p>
+
+                <div class="about-list">
+                    <div><span class="check">✦</span> Minecraft Java Edition</div>
+                    <div><span class="check">✦</span> Fabric modded experience</div>
+                    <div><span class="check">✦</span> Weapons and explosive technology</div>
+                    <div><span class="check">✦</span> Multiplayer survival</div>
+                </div>
+            </div>
+
+            <div class="about-panel">
+                <div class="section-label">SERVER INFORMATION</div>
+                <h3>WELCOME TO OJZ'S SMP.</h3>
+
+                <p>
+                    This isn't a public, unmodded vanilla server.
+                    Players need the correct Minecraft version and
+                    compatible mods to join and play.
+                </p>
+
+                <p style="margin-top:18px;">
+                    Make sure your client is set up for Minecraft
+                    26.3 with Fabric before connecting.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- JOIN -->
+
+    <section class="join-section" id="join">
+        <div class="container">
+
+            <div class="join-card">
+                <div class="section-label">YOUR NEXT ADVENTURE STARTS HERE</div>
+
+                <h2>
+                    READY TO<br>
+                    <span>JOIN THE CHAOS?</span>
+                </h2>
+
+                <p>
+                    Get the server address and connection details
+                    directly from the server owner.
+                </p>
+
+                <div class="server-address">
+                    <small>SERVER ADDRESS</small>
+                    <strong>SHARED PRIVATELY</strong>
+                    <p>
+                        Contact the owner for the current connection address
+                        and required modpack.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
 </main>
 
 <footer>
-  <div class="foot">
-    <span>© <span id="year"></span> OJZ's SMP</span>
-    <span>
-      Not an official Minecraft product. Not approved by or
-      associated with Mojang or Microsoft.
-    </span>
-  </div>
+    <div class="container footer-content">
+
+        <div class="footer-brand">
+            OJZ'S <span>SMP</span>
+        </div>
+
+        <div class="footer-copy">
+            © 2026 OJZ's SMP. All rights reserved.<br>
+            Not affiliated with or endorsed by Mojang or Microsoft.
+            Minecraft is a trademark of Mojang AB.
+        </div>
+
+    </div>
 </footer>
 
-</div>
-
-<div class="toast" id="toast" role="status" aria-live="polite">
-  Copied!
-</div>
-
-<script>
-document.getElementById("year").textContent = new Date().getFullYear();
-
-const button = document.getElementById("copy-address");
-const address = document.getElementById("server-address");
-const toast = document.getElementById("toast");
-
-button.addEventListener("click", async () => {
-  const value = address.textContent.trim();
-
-  if (!value || value === "Coming soon") return;
-
-  try {
-    await navigator.clipboard.writeText(value);
-    toast.textContent = "Copied!";
-  } catch {
-    toast.textContent = "Copy isn't available in this browser.";
-  }
-
-  toast.classList.add("show");
-  window.setTimeout(() => toast.classList.remove("show"), 1800);
-});
-</script>
 </body>
 </html>
