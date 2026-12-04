@@ -1,1 +1,1 @@
-Minecraft server. pls join
+Minecraft server. you can't join.
